@@ -16,27 +16,35 @@
 
 ## Table of Contents
 
-1. [What This Project Does (Plain-English Overview)](#1-what-this-project-does-plain-english-overview)
-2. [Brick Kiln Types & Why Orientation Matters](#2-brick-kiln-types--why-orientation-matters)
-3. [System Architecture](#3-system-architecture)
-4. [Technical Deep Dive (Phases 1–9)](#4-technical-deep-dive-phases-19)
-   - [Phase 1–2: Dataset Audit, Georeferencing Limits & Leakage-Free Spatial Split](#phase-12-dataset-audit-georeferencing-limits--leakage-free-spatial-split)
-   - [Phase 3: Tiny-Object Diagnosis & Baseline Detector](#phase-3-tiny-object-diagnosis--baseline-detector)
-   - [Phase 4: Controlled Augmentation Experiment](#phase-4-controlled-augmentation-experiment)
-   - [Phase 5: Geographic Generalisation & Domain Shift](#phase-5-geographic-generalisation--domain-shift)
-   - [Phase 6: Large-Area GeoTIFF Inference & Oriented Polygon NMS](#phase-6-large-area-geotiff-inference--oriented-polygon-nms)
-   - [Phase 7: Verified Siting Rules, OSM Receptors & Metric / PostGIS Screening](#phase-7-verified-siting-rules-osm-receptors--metric--postgis-screening)
-   - [Phase 8: FastAPI Backend & Interactive Map Console](#phase-8-fastapi-backend--interactive-map-console)
-   - [Phase 9: Sealed Final Test (Bihar) & Live Sentinel-2 Screening](#phase-9-sealed-final-test-bihar--live-sentinel-2-screening)
-5. [Verified Benchmark & Live Screening Summary](#5-verified-benchmark--live-screening-summary)
-6. [How to Run Locally (Windows PowerShell & Docker)](#6-how-to-run-locally-windows-powershell--docker)
-7. [API Reference](#7-api-reference)
-8. [Repository Layout](#8-repository-layout)
-9. [Honest Limitations, Licences & Prior Work](#9-honest-limitations-licences--prior-work)
+- [Brick Kiln Compliance Monitor — Delhi NCT GeoAI Screener](#brick-kiln-compliance-monitor--delhi-nct-geoai-screener)
+  - [Table of Contents](#table-of-contents)
+  - [1. What This Project Does](#1-what-this-project-does)
+  - [2. Brick Kiln Types \& Why Orientation Matters](#2-brick-kiln-types--why-orientation-matters)
+  - [3. System Architecture](#3-system-architecture)
+  - [4. Technical Deep Dive (Phases 1–9)](#4-technical-deep-dive-phases-19)
+    - [Phase 1–2: Dataset Audit, Georeferencing Limits \& Leakage-Free Spatial Split](#phase-12-dataset-audit-georeferencing-limits--leakage-free-spatial-split)
+    - [Phase 3: Tiny-Object Diagnosis \& Baseline Detector](#phase-3-tiny-object-diagnosis--baseline-detector)
+    - [Phase 4: Controlled Augmentation Experiment](#phase-4-controlled-augmentation-experiment)
+    - [Phase 5: Geographic Generalisation \& Domain Shift](#phase-5-geographic-generalisation--domain-shift)
+    - [Phase 6: Large-Area GeoTIFF Inference \& Oriented Polygon NMS](#phase-6-large-area-geotiff-inference--oriented-polygon-nms)
+    - [Phase 7: Verified Siting Rules, OSM Receptors \& Metric / PostGIS Screening](#phase-7-verified-siting-rules-osm-receptors--metric--postgis-screening)
+    - [Phase 8: FastAPI Backend \& Interactive Map Console](#phase-8-fastapi-backend--interactive-map-console)
+    - [Phase 9: Sealed Final Test (Bihar) \& Live Sentinel-2 Screening](#phase-9-sealed-final-test-bihar--live-sentinel-2-screening)
+  - [5. Verified Benchmark \& Live Screening Summary](#5-verified-benchmark--live-screening-summary)
+  - [6. How to Run Locally (Windows PowerShell \& Docker)](#6-how-to-run-locally-windows-powershell--docker)
+    - [Prerequisites](#prerequisites)
+    - [Step 1 — Run the Offline Verification Suite (59 Tests)](#step-1--run-the-offline-verification-suite-59-tests)
+    - [Step 2 — Install Inference, GIS \& Web App Packages](#step-2--install-inference-gis--web-app-packages)
+    - [Step 3 — Fetch Live Sentinel-2 Scene \& Run Real Model Screening](#step-3--fetch-live-sentinel-2-scene--run-real-model-screening)
+    - [Step 4 — Launch the Interactive FastAPI + Leaflet Console](#step-4--launch-the-interactive-fastapi--leaflet-console)
+    - [Step 5 — CLI Inference, Screening \& Optional Docker](#step-5--cli-inference-screening--optional-docker)
+  - [7. API Reference](#7-api-reference)
+  - [8. Repository Layout](#8-repository-layout)
+  - [9. Honest Limitations, Licences \& Prior Work](#9-honest-limitations-licences--prior-work)
 
 ---
 
-## 1. What This Project Does (Plain-English Overview)
+## 1. What This Project Does
 
 Traditional clay brick kilns are major sources of particulate pollution across North India and the Indo-Gangetic Plain. Manually inspecting thousands of square kilometres of satellite imagery to locate kilns, distinguish kiln designs, and measure whether each site sits too close to villages, orchards, or other kilns is slow and error-prone.
 
