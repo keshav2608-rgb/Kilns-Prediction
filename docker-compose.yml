@@ -1,0 +1,18 @@
+services:
+  postgis:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: kiln_monitor
+      POSTGRES_USER: kiln_user
+      POSTGRES_PASSWORD: change_me_local_only
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./sql/postgis_screening.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgis

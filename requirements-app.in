@@ -1,0 +1,13 @@
+# Local CPU inference, GeoAI spatial screening, and FastAPI web app dependencies.
+# Install in PowerShell: .\.venv\Scripts\python.exe -m pip install -r requirements-app.in
+fastapi==0.115.6
+uvicorn==0.34.0
+httpx==0.28.1
+shapely==2.0.7
+pyproj==3.7.1
+rasterio==1.4.3
+numpy==2.2.6
+opencv-python==4.12.0.88
+torch==2.8.0
+torchvision==0.23.0
+ultralytics==8.3.228

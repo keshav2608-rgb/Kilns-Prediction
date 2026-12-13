@@ -1,0 +1,49 @@
+{
+  "status": "prepared for Phase 4; GPU run not executed yet",
+  "experiment": "augmentation_v1",
+  "baseline_reference": "baseline_256_seed42",
+  "archive_sha256": "e178abd10180a95b47dfaa87a4034ab6f78bf5deb61de74812d6a29018bcd37f",
+  "question": "Does mild flip/colour augmentation improve state-held-out validation relative to no augmentation?",
+  "fixed": {
+    "model": "yolo11n-obb.pt",
+    "imgsz": 256,
+    "epochs": 100,
+    "patience": 20,
+    "batch": 32,
+    "seed": 42,
+    "optimizer": "AdamW",
+    "lr0": 0.001,
+    "amp": false,
+    "nbs": 64,
+    "lrf": 0.01,
+    "warmup_epochs": 3.0,
+    "weight_decay": 0.0005
+  },
+  "augmentation_overrides": {
+    "fliplr": 0.5,
+    "flipud": 0.5,
+    "hsv_h": 0.0,
+    "hsv_s": 0.2,
+    "hsv_v": 0.2,
+    "mosaic": 0.0,
+    "mixup": 0.0,
+    "copy_paste": 0.0,
+    "degrees": 0.0,
+    "translate": 0.0,
+    "scale": 0.0,
+    "shear": 0.0,
+    "perspective": 0.0,
+    "close_mosaic": 0
+  },
+  "primary_metric": "aggregate development validation fitted-rectangle mAP50-95",
+  "required_secondary_metrics": [
+    "per-state AP50 and AP50-95",
+    "per-class AP and support",
+    "precision and recall",
+    "negative-tile false positives at a declared fixed confidence",
+    "training and inference time"
+  ],
+  "test_policy": "Bihar test remains unopened; no final-test based selection",
+  "interpretation": "This tests one augmentation recipe, not the causal contribution of each transform.",
+  "pretrained_weight_sha256": "b62898ebf38940ca4df323863e45ee9d84a1a46d5d11ebdde529fb33aa9f3a32"
+}

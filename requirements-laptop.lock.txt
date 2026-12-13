@@ -1,0 +1,15 @@
+certifi==2026.11.20
+charset-normalizer==3.5.3
+colorama==0.4.6
+filelock==4.5.3
+fsspec==2026.9.0
+huggingface-hub==0.36.0
+idna==3.22
+packaging==26.4
+pillow==12.3.0
+pyarrow==22.0.0
+PyYAML==6.0.4
+requests==2.34.2
+tqdm==4.70.1
+typing_extensions==4.16.0
+urllib3==2.8.0

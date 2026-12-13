@@ -1,0 +1,8 @@
+[project]
+name = "brick-kiln-compliance-monitor"
+version = "0.1.0"
+description = "Noncommercial Delhi brick kiln screening research"
+requires-python = ">=3.13,<3.14"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

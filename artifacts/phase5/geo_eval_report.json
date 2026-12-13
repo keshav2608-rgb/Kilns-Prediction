@@ -1,0 +1,244 @@
+{
+  "phase": "Phase 5 \u2014 Geographic generalisation and leakage evaluation",
+  "selected_model": "baseline_256_seed42",
+  "original_split_leakage_from_audit": {
+    "train-val": 70534,
+    "test-train": 55168,
+    "test-val": 18344
+  },
+  "split_v2_leakage_verification": {
+    "passed": true,
+    "guard_radius_m": 2500,
+    "partition_counts": {
+      "quarantine": 73787,
+      "reserved_test": 17129,
+      "test": 1363,
+      "train": 19302,
+      "val": 2719
+    },
+    "shared_train_val_image_hashes": 0,
+    "train_within_guard_of_val": 0,
+    "dev_within_guard_of_any_original_test": 0,
+    "test_row_integrity_violations": 0,
+    "dev_rows_in_test_state": 0,
+    "test_rows_contain_decoded_content": false,
+    "min_candidate_centre_distance_m": {
+      "train_to_val": 12414.97,
+      "train_to_original_test": 2500.13,
+      "val_to_original_test": 2500.02
+    },
+    "limitation": "Candidate-centre spherical separation only; exact source GeoTIFF footprints remain unverified."
+  },
+  "development_state_class_support": [
+    {
+      "partition": "train",
+      "state_iso": "IN-AS",
+      "tiles": 1223,
+      "positive_tiles": 780,
+      "negative_tiles": 443,
+      "negative_tile_share": 0.3622,
+      "total_boxes": 982,
+      "CFCBK_boxes": 3,
+      "FCBK_boxes": 897,
+      "Zigzag_boxes": 82
+    },
+    {
+      "partition": "train",
+      "state_iso": "IN-JH",
+      "tiles": 1160,
+      "positive_tiles": 919,
+      "negative_tiles": 241,
+      "negative_tile_share": 0.2078,
+      "total_boxes": 1082,
+      "CFCBK_boxes": 10,
+      "FCBK_boxes": 949,
+      "Zigzag_boxes": 123
+    },
+    {
+      "partition": "train",
+      "state_iso": "IN-PB",
+      "tiles": 1707,
+      "positive_tiles": 1707,
+      "negative_tiles": 0,
+      "negative_tile_share": 0.0,
+      "total_boxes": 1977,
+      "CFCBK_boxes": 4,
+      "FCBK_boxes": 355,
+      "Zigzag_boxes": 1618
+    },
+    {
+      "partition": "train",
+      "state_iso": "IN-RJ",
+      "tiles": 2228,
+      "positive_tiles": 1723,
+      "negative_tiles": 505,
+      "negative_tile_share": 0.2267,
+      "total_boxes": 1972,
+      "CFCBK_boxes": 19,
+      "FCBK_boxes": 1813,
+      "Zigzag_boxes": 140
+    },
+    {
+      "partition": "train",
+      "state_iso": "IN-UP",
+      "tiles": 11033,
+      "positive_tiles": 10595,
+      "negative_tiles": 438,
+      "negative_tile_share": 0.0397,
+      "total_boxes": 13352,
+      "CFCBK_boxes": 1259,
+      "FCBK_boxes": 7960,
+      "Zigzag_boxes": 4133
+    },
+    {
+      "partition": "train",
+      "state_iso": "IN-WB",
+      "tiles": 1951,
+      "positive_tiles": 1951,
+      "negative_tiles": 0,
+      "negative_tile_share": 0.0,
+      "total_boxes": 2818,
+      "CFCBK_boxes": 43,
+      "FCBK_boxes": 973,
+      "Zigzag_boxes": 1802
+    },
+    {
+      "partition": "val",
+      "state_iso": "IN-GJ",
+      "tiles": 1597,
+      "positive_tiles": 725,
+      "negative_tiles": 872,
+      "negative_tile_share": 0.546,
+      "total_boxes": 887,
+      "CFCBK_boxes": 43,
+      "FCBK_boxes": 815,
+      "Zigzag_boxes": 29
+    },
+    {
+      "partition": "val",
+      "state_iso": "IN-HR",
+      "tiles": 1122,
+      "positive_tiles": 1122,
+      "negative_tiles": 0,
+      "negative_tile_share": 0.0,
+      "total_boxes": 1559,
+      "CFCBK_boxes": 0,
+      "FCBK_boxes": 101,
+      "Zigzag_boxes": 1458
+    }
+  ],
+  "baseline_generalisation": {
+    "pooled_val": {
+      "scope": "development validation, fitted rectangles",
+      "raw_metrics": {
+        "metrics/precision(B)": 0.5266506158512564,
+        "metrics/recall(B)": 0.6225879575652002,
+        "metrics/mAP50(B)": 0.5460705460170717,
+        "metrics/mAP50-95(B)": 0.35942433893459025,
+        "fitness": 0.35942433893459025
+      },
+      "per_class": {
+        "CFCBK": {
+          "AP50": 0.47844705175839836,
+          "AP50_95": 0.30063522107311613
+        },
+        "FCBK": {
+          "AP50": 0.3918429528176085,
+          "AP50_95": 0.24900864886623358
+        },
+        "Zigzag": {
+          "AP50": 0.7679216334752084,
+          "AP50_95": 0.5286291468644212
+        }
+      },
+      "framework_speed_ms_per_image": {
+        "preprocess": 0.23785987716087212,
+        "inference": 1.218903870538684,
+        "loss": 0.0004017576316700426,
+        "postprocess": 2.747450686280989
+      }
+    },
+    "regional_val": {
+      "IN-GJ": {
+        "scope": "development validation, fitted rectangles",
+        "images": 1597,
+        "negative_images": 872,
+        "per_class": {
+          "CFCBK": {
+            "boxes": 43,
+            "AP50": 0.5621692498636708,
+            "AP50_95": 0.3518913225455821
+          },
+          "FCBK": {
+            "boxes": 815,
+            "AP50": 0.6173985198613519,
+            "AP50_95": 0.3870906028347657
+          },
+          "Zigzag": {
+            "boxes": 29,
+            "AP50": 0.08603747134816882,
+            "AP50_95": 0.05261386128063045
+          }
+        },
+        "raw_metrics": {
+          "metrics/precision(B)": 0.446004519762564,
+          "metrics/recall(B)": 0.5640588110036667,
+          "metrics/mAP50(B)": 0.4218684136910638,
+          "metrics/mAP50-95(B)": 0.2638652622203261,
+          "fitness": 0.2638652622203261
+        },
+        "framework_speed_ms_per_image": {
+          "preprocess": 0.193524369440965,
+          "inference": 1.0732295886031278,
+          "loss": 0.00037205823335930576,
+          "postprocess": 2.8417165579212647
+        }
+      },
+      "IN-HR": {
+        "scope": "development validation, fitted rectangles",
+        "images": 1122,
+        "negative_images": 0,
+        "per_class": {
+          "CFCBK": {
+            "boxes": 0,
+            "AP50": null,
+            "AP50_95": null
+          },
+          "FCBK": {
+            "boxes": 101,
+            "AP50": 0.05468080848660595,
+            "AP50_95": 0.03738531254958431
+          },
+          "Zigzag": {
+            "boxes": 1458,
+            "AP50": 0.8822623070639101,
+            "AP50_95": 0.6164460291159986
+          }
+        },
+        "raw_metrics": {
+          "metrics/precision(B)": 0.4373199116798369,
+          "metrics/recall(B)": 0.7303066726425729,
+          "metrics/mAP50(B)": 0.468471557775258,
+          "metrics/mAP50-95(B)": 0.32691567083279144,
+          "fitness": 0.32691567083279144
+        },
+        "framework_speed_ms_per_image": {
+          "preprocess": 0.17617458288619744,
+          "inference": 1.255188750446305,
+          "loss": 0.0003708119451899124,
+          "postprocess": 2.8259409001753957
+        }
+      }
+    }
+  },
+  "phase4_augmentation_comparison": {
+    "run_name": "augmentation_v1_seed42",
+    "delta_mAP50_95": -0.026424,
+    "outcome": "Negative result; baseline_256_seed42 retained."
+  },
+  "test_isolation": {
+    "final_test_state": "IN-BR",
+    "final_test_tiles": 1363,
+    "test_evaluated_in_phase5": false
+  }
+}

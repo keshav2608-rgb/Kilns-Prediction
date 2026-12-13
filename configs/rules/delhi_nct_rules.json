@@ -1,0 +1,52 @@
+{
+  "jurisdiction": "Delhi NCT (IN-DL)",
+  "scope_note": "Demo scope is Delhi NCT, not automatically the wider NCR. Surrounding NCR districts (Haryana, UP, Rajasthan) have distinct state norms and CAQM directions.",
+  "metric_crs": "EPSG:32643",
+  "required_flag_phrase": "potential violation, needs field verification",
+  "rules": [
+    {
+      "rule_id": "DPCC_MPD_DELHI_PROHIBITED",
+      "authority": "DPCC / Master Plan for Delhi (MPD-2021)",
+      "source_url": "https://www.dpcc.delhigovt.nic.in/uploads/sitedata/MPD.html",
+      "summary": "DPCC lists brick kilns (using fresh earth as raw material and coal as fuel) among prohibited/negative industries in NCT of Delhi.",
+      "type": "jurisdiction_prohibition",
+      "applies_inside_state_iso": "IN-DL",
+      "caveat": "Satellite appearance cannot establish raw material (fresh earth), fuel (coal vs cleaner fuel), consent/CTO, or active operation status."
+    },
+    {
+      "rule_id": "MOEFCC_GSR_143E_HABITATION_ORCHARD",
+      "authority": "MoEFCC Notification G.S.R. 143(E)",
+      "notification_date": "2022-02-22",
+      "amendment_note": "Subsequent notifications G.S.R. 895(E) (Dec 2023) and G.S.R. 70(E) (Jan 2025) extended compliance timelines without altering core siting distances.",
+      "summary": "Brick kilns shall be established at a minimum distance of 0.8 km (800 m) from human habitation and fruit orchards.",
+      "type": "min_distance_to_receptor",
+      "receptor_categories": ["habitation_proxy", "fruit_orchard"],
+      "threshold_m": 800.0,
+      "caveat": "OSM residential/place/orchard layers are incomplete proxies; individual buildings are not automatically legally defined habitation; missing OSM features never establish compliance."
+    },
+    {
+      "rule_id": "MOEFCC_GSR_143E_INTER_KILN",
+      "authority": "MoEFCC Notification G.S.R. 143(E)",
+      "notification_date": "2022-02-22",
+      "summary": "Brick kilns shall maintain a minimum distance of 1.0 km (1,000 m) from another existing brick kiln.",
+      "type": "min_inter_kiln_distance",
+      "threshold_m": 1000.0,
+      "caveat": "Satellite detections do not establish establishment dates, legal priority, or whether a nearby structure is an active licensed kiln."
+    },
+    {
+      "rule_id": "MOEFCC_GSR_143E_TECH_REVIEW",
+      "authority": "MoEFCC Notification G.S.R. 143(E) & CAQM NCR directions",
+      "notification_date": "2022-02-22",
+      "summary": "Brick kiln standards mandate Zig-Zag, VSBK, or PNG technology; non-Zigzag classifications warrant compliance review.",
+      "type": "technology_class_review",
+      "flagged_classes": ["FCBK", "CFCBK"],
+      "caveat": "Model class predictions have measured regional confusion (e.g., baseline Haryana FCBK AP50=0.0547) and do not prove physical kiln design or fuel."
+    }
+  ],
+  "mandatory_disclaimers": [
+    "Every triggered rule is reported strictly as: potential violation, needs field verification.",
+    "Missing OSM receptors never establish compliance.",
+    "Individual buildings are not automatically legally defined habitation.",
+    "Satellite detection does not establish fuel, emissions, permits, operation status, or establishment date."
+  ]
+}

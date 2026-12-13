@@ -1,0 +1,30 @@
+{
+  "scope": "development validation, fitted rectangles",
+  "raw_metrics": {
+    "metrics/precision(B)": 0.5266506158512564,
+    "metrics/recall(B)": 0.6225879575652002,
+    "metrics/mAP50(B)": 0.5460705460170717,
+    "metrics/mAP50-95(B)": 0.35942433893459025,
+    "fitness": 0.35942433893459025
+  },
+  "per_class": {
+    "CFCBK": {
+      "AP50": 0.47844705175839836,
+      "AP50_95": 0.30063522107311613
+    },
+    "FCBK": {
+      "AP50": 0.3918429528176085,
+      "AP50_95": 0.24900864886623358
+    },
+    "Zigzag": {
+      "AP50": 0.7679216334752084,
+      "AP50_95": 0.5286291468644212
+    }
+  },
+  "framework_speed_ms_per_image": {
+    "preprocess": 0.23785987716087212,
+    "inference": 1.218903870538684,
+    "loss": 0.0004017576316700426,
+    "postprocess": 2.747450686280989
+  }
+}

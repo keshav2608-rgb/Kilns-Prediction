@@ -1,0 +1,4 @@
+# Phase 1 direct pins. Full resolved lock must be generated after a successful install.
+huggingface-hub==0.36.0
+pyarrow==22.0.0
+pillow==12.3.0

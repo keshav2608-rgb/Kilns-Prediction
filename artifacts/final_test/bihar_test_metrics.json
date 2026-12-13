@@ -1,0 +1,48 @@
+{
+  "scope": "FINAL SEALED TEST EVALUATION \u2014 Bihar (IN-BR), fitted rectangles",
+  "model_id": "baseline_256_seed42",
+  "checkpoint_sha256": "4a0fa3f7ba1ab86d2dfa47f44995a0d8afb61f33af0ff730d260fb94e918fe81",
+  "tiles": 1363,
+  "raw_metrics": {
+    "metrics/precision(B)": 0.5204108955664282,
+    "metrics/recall(B)": 0.589676633154894,
+    "metrics/mAP50(B)": 0.5293789838662711,
+    "metrics/mAP50-95(B)": 0.39555930168566233,
+    "fitness": 0.39555930168566233
+  },
+  "per_class": {
+    "CFCBK": {
+      "boxes": 8,
+      "AP50": 0.5853799682034976,
+      "AP50_95": 0.5095528705175764
+    },
+    "FCBK": {
+      "boxes": 444,
+      "AP50": 0.26409993535192317,
+      "AP50_95": 0.16837445318254077
+    },
+    "Zigzag": {
+      "boxes": 1035,
+      "AP50": 0.7386570480433928,
+      "AP50_95": 0.5087505813568697
+    }
+  },
+  "negative_tile_check": {
+    "no_label_tiles": 160,
+    "tiles_with_predictions": 8,
+    "fraction_tiles_with_predictions": 0.05,
+    "predictions_by_class": {
+      "CFCBK": 0,
+      "FCBK": 6,
+      "Zigzag": 3
+    },
+    "confidence": 0.25,
+    "nms_iou": 0.7
+  },
+  "framework_speed_ms_per_image": {
+    "preprocess": 0.191735069583302,
+    "inference": 8.772647762159501,
+    "loss": 7.512828202607959e-05,
+    "postprocess": 0.6100565665228987
+  }
+}

@@ -1,0 +1,9 @@
+.venv/
+data/
+__pycache__/
+*.pyc
+.git/
+artifacts/baseline/
+artifacts/audit/
+artifacts/spatial/
+artifacts/spatial_v2/split_manifest.csv
