@@ -2,6 +2,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -131,7 +132,7 @@ class Phase6InferenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             weights = Path(tmp) / "dummy.pt"
             weights.write_bytes(b"weights")
-            with patch("ultralytics.YOLO", _FakeYOLO):
+            with patch.dict("sys.modules", {"ultralytics": SimpleNamespace(YOLO=_FakeYOLO)}):
                 pred = UltralyticsObbPredictor(weights)
                 rgb = np.array([[[10, 20, 30]]], dtype=np.uint8)
                 self.assertEqual(pred(rgb), [])
