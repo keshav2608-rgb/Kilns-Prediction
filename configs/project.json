@@ -2,10 +2,26 @@
   "demo_region": "Delhi NCT, India",
   "purpose": "noncommercial research and portfolio",
   "random_seed": 42,
-  "training_regions": ["IN-WB", "IN-JH", "IN-RJ", "IN-UP", "IN-AS", "IN-PB"],
-  "held_out_states": {"validation": ["IN-HR", "IN-GJ"], "final_test": ["IN-BR"]},
+  "training_regions": [
+    "IN-WB",
+    "IN-JH",
+    "IN-RJ",
+    "IN-UP",
+    "IN-AS",
+    "IN-PB"
+  ],
+  "held_out_states": {
+    "validation": [
+      "IN-HR",
+      "IN-GJ"
+    ],
+    "final_test": [
+      "IN-BR"
+    ]
+  },
   "split_status": "spatial_v2 reviewed for qualified image-space baseline; exact source footprints unverified",
   "dataset_id": "SustainabilityLabIITGN/SentinelKilnDB",
-  "rule_status": "unverified; no thresholds enabled",
-  "flag_label": "potential violation, needs field verification"
+  "rule_status": "Research proximity/reference checks enabled; consolidated legal applicability unverified; see docs/rule-sources.md",
+  "flag_label": "potential violation, needs field verification",
+  "delivery_status": "Blocked acceptance criteria recorded in docs/delivery-status.md"
 }

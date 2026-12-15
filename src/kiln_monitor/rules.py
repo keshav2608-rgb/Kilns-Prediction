@@ -22,6 +22,8 @@ def load_rules(path=DEFAULT_RULES_PATH):
     for rule in config["rules"]:
         if "rule_id" not in rule or "type" not in rule:
             raise ValueError(f"Malformed rule entry: {rule}")
+        if not rule.get("source_url", "").startswith("https://") or not rule.get("checked_on"):
+            raise ValueError(f"Rule lacks dated source provenance: {rule['rule_id']}")
         if rule["type"] in ("min_distance_to_receptor", "min_inter_kiln_distance"):
             if float(rule.get("threshold_m", 0)) <= 0:
                 raise ValueError(f"Distance rule must have positive threshold_m: {rule['rule_id']}")

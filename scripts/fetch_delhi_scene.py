@@ -14,6 +14,8 @@ import numpy as np
 from pyproj import Transformer
 import rasterio
 from rasterio.windows import from_bounds
+from rasterio.enums import Resampling
+from rasterio.warp import reproject
 import requests
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -83,23 +85,39 @@ def main():
             win = from_bounds(left, bottom, right, top, src.transform).round_offsets().round_lengths()
             if out_transform is None:
                 out_transform = src.window_transform(win)
-            band = src.read(1, window=win)
-            arrays.append(_stretch_uint8(band))
+            if src.crs != out_crs or src.window_transform(win) != out_transform:
+                raise ValueError('RGB assets are not aligned to the same crop grid')
+            band = src.read(1, window=win, boundless=True, fill_value=0)
+            arrays.append(band)
 
     rgb = np.stack(arrays, axis=-1)
+    # Product-level cloud percentages do not describe this crop. Use local SCL.
+    if 'scl' not in assets:
+        raise RuntimeError('Scene lacks SCL cloud QA; refusing unqualified inference')
+    with rasterio.open(assets['scl']['href']) as qa:
+        scl = np.zeros(rgb.shape[:2], dtype='uint8')
+        reproject(source=rasterio.band(qa, 1), destination=scl,
+            dst_transform=out_transform, dst_crs=out_crs, resampling=Resampling.nearest)
+    clear = np.isin(scl, [4, 5, 6]) & (rgb > 0).all(axis=2)
+    if not clear.any():
+        raise RuntimeError('Crop has no clear valid SCL pixels')
     tif_path = out_dir / "delhi_ncr_s2_rgb.tif"
-    with rasterio.open(
+    with rasterio.Env(GDAL_TIFF_INTERNAL_MASK=True), rasterio.open(
         tif_path,
         "w",
         driver="GTiff",
         height=rgb.shape[0],
         width=rgb.shape[1],
         count=3,
-        dtype="uint8",
+        dtype=rgb.dtype,
         crs=out_crs,
         transform=out_transform,
     ) as dst:
         dst.write(rgb.transpose(2, 0, 1))
+        dst.write_mask(clear.astype('uint8') * 255)
+        dst.update_tags(RGB_ORDER='red,green,blue', CLOUD_QA='scl_masked_clear',
+            PREPROCESSING='per-window per-band minmax to uint8; no added spatial detail',
+            SCENE_ID=item['id'], OBSERVED_AT=item['properties'].get('datetime', 'unknown'))
     print(f"Saved real GeoTIFF ({rgb.shape[1]}x{rgb.shape[0]} px, {out_crs}) -> {tif_path}")
 
     print("Fetching OSM receptors via Overpass...")
@@ -126,16 +144,19 @@ def main():
         out_transform.f,
         crs=out_crs.to_string(),
     )
-    inf = run_tiled_inference(rgb, affine, predictor, tile_size=128, stride=96, dedup_iou=0.5)
+    masked_rgb = np.ma.array(rgb, mask=np.broadcast_to(~clear[:, :, None], rgb.shape))
+    inf = run_tiled_inference(masked_rgb, affine, predictor, tile_size=128, stride=96, dedup_iou=0.5)
     det_gj = detections_to_geojson(
         inf["deduplicated_detections"],
         model_id="baseline_256_seed42",
-        source_note=f"Sentinel-2 L2A {item['id']} ({out_crs.to_string()}, 2-98% stretch)",
+        source_note=f"Sentinel-2 L2A {item['id']} ({out_crs.to_string()}, per-window minmax, SCL QA)",
     )
     screened = screen_detections(det_gj, receptors_geojson=receptors)
     screened["metadata"]["scene_id"] = item["id"]
     screened["metadata"]["scene_datetime"] = item["properties"].get("datetime")
     screened["metadata"]["is_synthetic_fixture"] = False
+    screened['metadata']['skipped_windows_cloud_or_nodata'] = inf['skipped_windows_cloud_or_nodata']
+    screened['metadata']['preprocessing_validation'] = 'Not independently validated against release-linked source GeoTIFFs'
     out_gj = out_dir / "screened_detections.geojson"
     write_geojson(screened, out_gj)
     print(

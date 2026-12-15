@@ -128,6 +128,8 @@ def generate_windows(width, height, tile_size=128, stride=96):
     """Generate (x0, y0, x1, y1) pixel windows covering an image with trailing edge alignment."""
     if width <= 0 or height <= 0 or tile_size <= 0 or stride <= 0:
         raise ValueError("Image dimensions, tile_size, and stride must be positive")
+    if stride > tile_size:
+        raise ValueError("stride must not exceed tile_size; gaps would be left uncovered")
 
     def _axis_starts(limit):
         if limit <= tile_size:
@@ -217,7 +219,7 @@ class UltralyticsObbPredictor:
         return parsed
 
 
-def load_geotiff_with_rasterio(path):
+def load_geotiff_with_rasterio(path, max_pixels=16_000_000):
     """Load an RGB GeoTIFF and its explicit affine transform + CRS via rasterio."""
     try:
         import rasterio
@@ -232,9 +234,26 @@ def load_geotiff_with_rasterio(path):
             raise ValueError(f"GeoTIFF has no CRS metadata: {path}")
         if src.count < 3:
             raise ValueError(f"Expected at least 3 bands (RGB), got {src.count}: {path}")
+        if src.width * src.height > max_pixels:
+            raise ValueError("Raster exceeds the pilot memory limit; split it into smaller GeoTIFFs")
+        if not src.crs.is_projected or any(abs(v - 10.0) > 0.1 for v in src.res):
+            raise ValueError("Expected projected 10-metre pixels; reproject/resample before inference")
+        if any(axis.unit_name.lower() not in ('metre', 'meter') for axis in __import__('pyproj').CRS(src.crs).axis_info):
+            raise ValueError("Raster CRS axes must use metres")
+        if len(set(src.dtypes[:3])) != 1 or src.dtypes[0] not in ('uint8', 'uint16', 'float32'):
+            raise ValueError("Expected RGB uint8 display or uint16/float32 surface reflectance")
+        if src.transform.b != 0 or src.transform.d != 0:
+            raise ValueError("Expected north-up imagery; reproject rotated rasters first")
+        if not src.tags().get('RGB_ORDER') == 'red,green,blue':
+            raise ValueError("GeoTIFF must declare RGB_ORDER=red,green,blue after band-order verification")
+        if src.tags().get('CLOUD_QA') != 'scl_masked_clear':
+            raise ValueError("GeoTIFF must declare CLOUD_QA=scl_masked_clear after scene-classification QA")
         bands = src.read([1, 2, 3])
         # Convert (C, H, W) -> (H, W, C)
         image_rgb = bands.transpose(1, 2, 0)
+        import numpy as np
+        invalid = (src.read_masks([1, 2, 3]) != 255).any(axis=0) | ~np.isfinite(image_rgb).all(axis=2)
+        image_rgb = np.ma.array(image_rgb, mask=np.broadcast_to(invalid[:, :, None], image_rgb.shape))
         t = src.transform
         affine = AffineTransform(t.a, t.b, t.c, t.d, t.e, t.f, crs=src.crs.to_string())
         return image_rgb, affine
@@ -247,16 +266,36 @@ def run_tiled_inference(
     tile_size=128,
     stride=96,
     dedup_iou=0.5,
-    class_agnostic=False,
+    class_agnostic=True,
 ):
     """Run sliding-window inference over a georeferenced RGB array and deduplicate OBBs."""
     height, width = image_rgb.shape[:2]
+    if not 0 < dedup_iou <= 1:
+        raise ValueError("dedup_iou must lie in (0, 1]")
     windows = generate_windows(width, height, tile_size=tile_size, stride=stride)
     raw_detections = []
+    skipped_windows = 0
 
     for x0, y0, x1, y1 in windows:
         patch = image_rgb[y0:y1, x0:x1]
+        if hasattr(patch, 'dtype'):
+            import numpy as np
+            if np.ma.isMaskedArray(patch) and np.ma.getmaskarray(patch).any():
+                skipped_windows += 1
+                continue
+            patch = np.asarray(patch)
+            if patch.dtype != np.uint8:
+                lo = patch.min(axis=(0, 1)).astype(np.float32)
+                hi = patch.max(axis=(0, 1)).astype(np.float32)
+                patch = ((patch.astype(np.float32) - lo) / np.maximum(hi - lo, 1) * 255).clip(0, 255).astype(np.uint8)
+            valid_height, valid_width = patch.shape[:2]
+            if valid_height < tile_size or valid_width < tile_size:
+                patch = np.pad(patch, ((0, tile_size-valid_height), (0, tile_size-valid_width), (0,0)))
         for pred in predictor(patch):
+            if hasattr(patch, 'dtype') and any(
+                x < 0 or y < 0 or x > x1-x0 or y > y1-y0 for x, y in pred['pixel_corners']
+            ):
+                continue
             full_pixels = [(px + x0, py + y0) for px, py in pred["pixel_corners"]]
             world_corners = [affine.pixel_to_world(px, py) for px, py in full_pixels]
             cls_id = int(pred["class_id"])
@@ -277,6 +316,7 @@ def run_tiled_inference(
     )
     return {
         "windows": len(windows),
+        "skipped_windows_cloud_or_nodata": skipped_windows,
         "raw_detections": len(raw_detections),
         "deduplicated_detections": kept,
     }

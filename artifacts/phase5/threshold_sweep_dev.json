@@ -1,0 +1,402 @@
+{
+  "model": "baseline_256_seed42",
+  "weights_sha256": "4a0fa3f7ba1ab86d2dfa47f44995a0d8afb61f33af0ff730d260fb94e918fe81",
+  "scope": "held_out_dev_val (IN-GJ + IN-HR; sealed IN-BR untouched)",
+  "tiles_evaluated": 2719,
+  "iou_match_threshold": 0.5,
+  "cpu_eval_seconds": 142.2,
+  "ms_per_tile_end_to_end": 52.3,
+  "best_f1_confidence": 0.35,
+  "thresholds": {
+    "0.10": {
+      "tp": 1526,
+      "fp": 1904,
+      "fn": 920,
+      "precision": 0.4449,
+      "recall": 0.6239,
+      "f1": 0.5194,
+      "mean_rotated_iou": 0.7319,
+      "negative_tiles": 872,
+      "negative_tiles_with_unmatched_preds": 237,
+      "negative_tile_unmatched_rate": 0.2718,
+      "per_class": {
+        "CFCBK": {
+          "tp": 13,
+          "fp": 11,
+          "fn": 30,
+          "precision": 0.5417,
+          "recall": 0.3023,
+          "f1": 0.3881,
+          "mean_rotated_iou": 0.6655
+        },
+        "FCBK": {
+          "tp": 611,
+          "fp": 1514,
+          "fn": 305,
+          "precision": 0.2875,
+          "recall": 0.667,
+          "f1": 0.4018,
+          "mean_rotated_iou": 0.7185
+        },
+        "Zigzag": {
+          "tp": 902,
+          "fp": 379,
+          "fn": 585,
+          "precision": 0.7041,
+          "recall": 0.6066,
+          "f1": 0.6517,
+          "mean_rotated_iou": 0.742
+        }
+      },
+      "per_state": {
+        "IN-GJ": {
+          "tp": 581,
+          "fp": 916,
+          "fn": 306,
+          "precision": 0.3881,
+          "recall": 0.655,
+          "f1": 0.4874,
+          "tiles": 1597,
+          "neg_tiles": 872,
+          "neg_tiles_with_unmatched_preds": 237
+        },
+        "IN-HR": {
+          "tp": 945,
+          "fp": 988,
+          "fn": 614,
+          "precision": 0.4889,
+          "recall": 0.6062,
+          "f1": 0.5412,
+          "tiles": 1122,
+          "neg_tiles": 0,
+          "neg_tiles_with_unmatched_preds": 0
+        }
+      }
+    },
+    "0.20": {
+      "tp": 1436,
+      "fp": 1315,
+      "fn": 1010,
+      "precision": 0.522,
+      "recall": 0.5871,
+      "f1": 0.5526,
+      "mean_rotated_iou": 0.7345,
+      "negative_tiles": 872,
+      "negative_tiles_with_unmatched_preds": 125,
+      "negative_tile_unmatched_rate": 0.1433,
+      "per_class": {
+        "CFCBK": {
+          "tp": 12,
+          "fp": 8,
+          "fn": 31,
+          "precision": 0.6,
+          "recall": 0.2791,
+          "f1": 0.381,
+          "mean_rotated_iou": 0.6579
+        },
+        "FCBK": {
+          "tp": 557,
+          "fp": 1029,
+          "fn": 359,
+          "precision": 0.3512,
+          "recall": 0.6081,
+          "f1": 0.4452,
+          "mean_rotated_iou": 0.7218
+        },
+        "Zigzag": {
+          "tp": 867,
+          "fp": 278,
+          "fn": 620,
+          "precision": 0.7572,
+          "recall": 0.5831,
+          "f1": 0.6588,
+          "mean_rotated_iou": 0.7437
+        }
+      },
+      "per_state": {
+        "IN-GJ": {
+          "tp": 535,
+          "fp": 521,
+          "fn": 352,
+          "precision": 0.5066,
+          "recall": 0.6032,
+          "f1": 0.5507,
+          "tiles": 1597,
+          "neg_tiles": 872,
+          "neg_tiles_with_unmatched_preds": 125
+        },
+        "IN-HR": {
+          "tp": 901,
+          "fp": 794,
+          "fn": 658,
+          "precision": 0.5316,
+          "recall": 0.5779,
+          "f1": 0.5538,
+          "tiles": 1122,
+          "neg_tiles": 0,
+          "neg_tiles_with_unmatched_preds": 0
+        }
+      }
+    },
+    "0.25": {
+      "tp": 1391,
+      "fp": 1160,
+      "fn": 1055,
+      "precision": 0.5453,
+      "recall": 0.5687,
+      "f1": 0.5567,
+      "mean_rotated_iou": 0.735,
+      "negative_tiles": 872,
+      "negative_tiles_with_unmatched_preds": 95,
+      "negative_tile_unmatched_rate": 0.1089,
+      "per_class": {
+        "CFCBK": {
+          "tp": 12,
+          "fp": 6,
+          "fn": 31,
+          "precision": 0.6667,
+          "recall": 0.2791,
+          "f1": 0.3934,
+          "mean_rotated_iou": 0.6579
+        },
+        "FCBK": {
+          "tp": 537,
+          "fp": 903,
+          "fn": 379,
+          "precision": 0.3729,
+          "recall": 0.5862,
+          "f1": 0.4559,
+          "mean_rotated_iou": 0.7223
+        },
+        "Zigzag": {
+          "tp": 842,
+          "fp": 251,
+          "fn": 645,
+          "precision": 0.7704,
+          "recall": 0.5662,
+          "f1": 0.6527,
+          "mean_rotated_iou": 0.7441
+        }
+      },
+      "per_state": {
+        "IN-GJ": {
+          "tp": 519,
+          "fp": 432,
+          "fn": 368,
+          "precision": 0.5457,
+          "recall": 0.5851,
+          "f1": 0.5647,
+          "tiles": 1597,
+          "neg_tiles": 872,
+          "neg_tiles_with_unmatched_preds": 95
+        },
+        "IN-HR": {
+          "tp": 872,
+          "fp": 728,
+          "fn": 687,
+          "precision": 0.545,
+          "recall": 0.5593,
+          "f1": 0.5521,
+          "tiles": 1122,
+          "neg_tiles": 0,
+          "neg_tiles_with_unmatched_preds": 0
+        }
+      }
+    },
+    "0.35": {
+      "tp": 1287,
+      "fp": 864,
+      "fn": 1159,
+      "precision": 0.5983,
+      "recall": 0.5262,
+      "f1": 0.5599,
+      "mean_rotated_iou": 0.7384,
+      "negative_tiles": 872,
+      "negative_tiles_with_unmatched_preds": 50,
+      "negative_tile_unmatched_rate": 0.0573,
+      "per_class": {
+        "CFCBK": {
+          "tp": 9,
+          "fp": 4,
+          "fn": 34,
+          "precision": 0.6923,
+          "recall": 0.2093,
+          "f1": 0.3214,
+          "mean_rotated_iou": 0.6564
+        },
+        "FCBK": {
+          "tp": 492,
+          "fp": 659,
+          "fn": 424,
+          "precision": 0.4275,
+          "recall": 0.5371,
+          "f1": 0.4761,
+          "mean_rotated_iou": 0.7255
+        },
+        "Zigzag": {
+          "tp": 786,
+          "fp": 201,
+          "fn": 701,
+          "precision": 0.7964,
+          "recall": 0.5286,
+          "f1": 0.6354,
+          "mean_rotated_iou": 0.7474
+        }
+      },
+      "per_state": {
+        "IN-GJ": {
+          "tp": 473,
+          "fp": 276,
+          "fn": 414,
+          "precision": 0.6315,
+          "recall": 0.5333,
+          "f1": 0.5782,
+          "tiles": 1597,
+          "neg_tiles": 872,
+          "neg_tiles_with_unmatched_preds": 50
+        },
+        "IN-HR": {
+          "tp": 814,
+          "fp": 588,
+          "fn": 745,
+          "precision": 0.5806,
+          "recall": 0.5221,
+          "f1": 0.5498,
+          "tiles": 1122,
+          "neg_tiles": 0,
+          "neg_tiles_with_unmatched_preds": 0
+        }
+      }
+    },
+    "0.50": {
+      "tp": 1011,
+      "fp": 445,
+      "fn": 1435,
+      "precision": 0.6944,
+      "recall": 0.4133,
+      "f1": 0.5182,
+      "mean_rotated_iou": 0.7406,
+      "negative_tiles": 872,
+      "negative_tiles_with_unmatched_preds": 16,
+      "negative_tile_unmatched_rate": 0.0183,
+      "per_class": {
+        "CFCBK": {
+          "tp": 7,
+          "fp": 1,
+          "fn": 36,
+          "precision": 0.875,
+          "recall": 0.1628,
+          "f1": 0.2745,
+          "mean_rotated_iou": 0.6625
+        },
+        "FCBK": {
+          "tp": 336,
+          "fp": 337,
+          "fn": 580,
+          "precision": 0.4993,
+          "recall": 0.3668,
+          "f1": 0.4229,
+          "mean_rotated_iou": 0.7299
+        },
+        "Zigzag": {
+          "tp": 668,
+          "fp": 107,
+          "fn": 819,
+          "precision": 0.8619,
+          "recall": 0.4492,
+          "f1": 0.5906,
+          "mean_rotated_iou": 0.7468
+        }
+      },
+      "per_state": {
+        "IN-GJ": {
+          "tp": 330,
+          "fp": 117,
+          "fn": 557,
+          "precision": 0.7383,
+          "recall": 0.372,
+          "f1": 0.4948,
+          "tiles": 1597,
+          "neg_tiles": 872,
+          "neg_tiles_with_unmatched_preds": 16
+        },
+        "IN-HR": {
+          "tp": 681,
+          "fp": 328,
+          "fn": 878,
+          "precision": 0.6749,
+          "recall": 0.4368,
+          "f1": 0.5304,
+          "tiles": 1122,
+          "neg_tiles": 0,
+          "neg_tiles_with_unmatched_preds": 0
+        }
+      }
+    },
+    "0.65": {
+      "tp": 567,
+      "fp": 95,
+      "fn": 1879,
+      "precision": 0.8565,
+      "recall": 0.2318,
+      "f1": 0.3649,
+      "mean_rotated_iou": 0.7462,
+      "negative_tiles": 872,
+      "negative_tiles_with_unmatched_preds": 1,
+      "negative_tile_unmatched_rate": 0.0011,
+      "per_class": {
+        "CFCBK": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 40,
+          "precision": 1.0,
+          "recall": 0.0698,
+          "f1": 0.1304,
+          "mean_rotated_iou": 0.7633
+        },
+        "FCBK": {
+          "tp": 125,
+          "fp": 65,
+          "fn": 791,
+          "precision": 0.6579,
+          "recall": 0.1365,
+          "f1": 0.226,
+          "mean_rotated_iou": 0.7393
+        },
+        "Zigzag": {
+          "tp": 439,
+          "fp": 30,
+          "fn": 1048,
+          "precision": 0.936,
+          "recall": 0.2952,
+          "f1": 0.4489,
+          "mean_rotated_iou": 0.7481
+        }
+      },
+      "per_state": {
+        "IN-GJ": {
+          "tp": 127,
+          "fp": 22,
+          "fn": 760,
+          "precision": 0.8523,
+          "recall": 0.1432,
+          "f1": 0.2452,
+          "tiles": 1597,
+          "neg_tiles": 872,
+          "neg_tiles_with_unmatched_preds": 1
+        },
+        "IN-HR": {
+          "tp": 440,
+          "fp": 73,
+          "fn": 1119,
+          "precision": 0.8577,
+          "recall": 0.2822,
+          "f1": 0.4247,
+          "tiles": 1122,
+          "neg_tiles": 0,
+          "neg_tiles_with_unmatched_preds": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "checked_at": "2026-12-15T04:10:23.186177+00:00",
+  "tests": {
+    "run": 85,
+    "passed": 84,
+    "skipped": [
+      "requires a real PostGIS service"
+    ],
+    "failures": 0,
+    "errors": 0
+  },
+  "baseline_checkpoint_sha256": "4a0fa3f7ba1ab86d2dfa47f44995a0d8afb61f33af0ff730d260fb94e918fe81",
+  "baseline_checkpoint_matches": true,
+  "docker_available": false,
+  "psql_available": false,
+  "cuda_available": false,
+  "final_test_report_exists": true,
+  "final_test_rerun": false,
+  "all_nine_phases_verified_complete": false,
+  "blockers": [
+    "Unexecuted full Phase 4 comparisons and unavailable augmentation checkpoint",
+    "No measured scene geolocation validation or archived SCL for cached demo",
+    "No verified real receptor/district coverage or consolidated legal applicability",
+    "Container/PostGIS runtime requires an actual successful integration run"
+  ],
+  "status_document": "docs/delivery-status.md"
+}

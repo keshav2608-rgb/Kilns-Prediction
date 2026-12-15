@@ -4,15 +4,27 @@ services:
     environment:
       POSTGRES_DB: kiln_monitor
       POSTGRES_USER: kiln_user
-      POSTGRES_PASSWORD: change_me_local_only
-    ports:
-      - "5432:5432"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_research_only}
     volumes:
-      - ./sql/postgis_screening.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
-
+      - postgis_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kiln_user -d kiln_monitor"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
   app:
     build: .
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
+    environment:
+      DATABASE_URL: postgresql://kiln_user:${POSTGRES_PASSWORD:-local_research_only}@postgis:5432/kiln_monitor
+      YOLO_CONFIG_DIR: /tmp/ultralytics
+    volumes:
+      - ./artifacts/models:/app/artifacts/models:ro
+      - ./artifacts/live_demo:/app/artifacts/live_demo:ro
+      - ./artifacts/real_val_preview:/app/artifacts/real_val_preview:ro
     depends_on:
-      - postgis
+      postgis:
+        condition: service_healthy
+volumes:
+  postgis_data:

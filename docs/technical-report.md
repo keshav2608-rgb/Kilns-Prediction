@@ -4,6 +4,8 @@ Noncommercial GeoAI research and portfolio system for oriented brick kiln detect
 leakage-controlled geographic generalisation analysis, and official-rule siting
 screening in Delhi NCT, India.
 
+> Delivery review: [current acceptance status](delivery-status.md) supersedes older completion statements below. The original Bihar result is retained, but the nine-phase research/deployment acceptance criteria are not all satisfied.
+
 ## 1. Executive summary & scope
 
 - **Target region (demo):** Delhi NCT (`IN-DL`), not automatically expanded to the wider NCR.
@@ -86,8 +88,7 @@ SHA256 `47aa0acb6f69868daee49143276f3ce323f18905ba7d38d0a86816b405028736`):
     detections inside `IN-DL` research boundary trigger `potential violation, needs field verification`.
   - **MoEFCC G.S.R. 143(E) (2022-02-22):** `800 m` minimum buffer from habitation/fruit orchards;
     `1,000 m` minimum inter-kiln separation; non-Zigzag technology review (`FCBK`/`CFCBK`).
-  - Measured in `EPSG:32643` (UTM Zone 43N via `pyproj` + `shapely`, or explicitly labelled spherical
-    point-to-segment fallback when optional GIS wheels are not yet installed) plus full PostGIS DDL/view.
+  - Measured in `EPSG:32643` (UTM Zone 43N via `pyproj` + `shapely`, with a hard error when required GIS dependencies are absent) plus full PostGIS DDL/view.
 - **Phase 8 (`src/kiln_monitor/app.py`, `src/kiln_monitor/static/`):**
   FastAPI + Leaflet dark operations dashboard displaying the `IN-DL` research boundary, 800 m / 1,000 m
   inspection buffers, class/confidence filters, GeoJSON upload & live screening (`POST /api/screen`),
@@ -96,7 +97,7 @@ SHA256 `47aa0acb6f69868daee49143276f3ce323f18905ba7d38d0a86816b405028736`):
 ## 6. Sealed Bihar (`IN-BR`) final test evaluation & live Sentinel-2 screening
 
 - **Final sealed Bihar test (`artifacts/final_test/bihar_test_metrics.json`, `1,363` tiles, CPU eval):**
-  - Model: `baseline_256_seed42` (`4a0fa3f7...`), evaluated once after freezing Phases 1–8.
+  - Model: `baseline_256_seed42` (`4a0fa3f7...`), saved evaluation of the selected baseline. An independent pre-evaluation release manifest was not archived.
   - Aggregate fitted-rectangle metrics: Precision `0.5204`, Recall `0.5897`, mAP50 `0.5294`, **mAP50–95 `0.3956`**.
   - Per-class AP50 / AP50–95:
     - `Zigzag` (`1,035` boxes): `0.7387` / `0.5088`
@@ -106,9 +107,9 @@ SHA256 `47aa0acb6f69868daee49143276f3ce323f18905ba7d38d0a86816b405028736`):
 - **Live Sentinel-2 L2A North Delhi / Sonipat NCR crop (`artifacts/live_demo/screened_detections.geojson`):**
   - Scene `S2C_43RFM_20261129_0_L2A` (`2026-11-29T05:41:06Z`, `EPSG:32643`, 2–98% stretch):
     `42` deduplicated detections (`40` FCBK, `1` Zigzag, `1` CFCBK), `14` inside `IN-DL` research boundary and `28` outside.
-  - Overpass query returned `0` matching receptor polygons/nodes in the default crop (`receptor_count: 0`), reinforcing why missing OSM data never establishes compliance.
+  - The saved Overpass-derived file contains `0` receptor features; no original query/response evidence was archived in the default crop (`receptor_count: 0`), reinforcing why missing OSM data never establishes compliance.
 - **Verification & remaining optional item:**
-  - `unittest` suite (`59` tests), `py_compile`, and live FastAPI + `EPSG:32643` Shapely screening all pass locally.
+  - `unittest` suite (current counts in `artifacts/delivery/verification.json`), `py_compile`, and live FastAPI + `EPSG:32643` Shapely screening all pass locally.
   - Containerised deployment (`docker compose up --build`) remains untested locally because Docker is not installed on `PATH`.
 
 ## 7. Licences & attributions
@@ -118,3 +119,8 @@ SHA256 `47aa0acb6f69868daee49143276f3ce323f18905ba7d38d0a86816b405028736`):
 - **Ultralytics YOLO11-OBB:** `AGPL-3.0` / commercial dual licence (DOTA OBB pretraining provenance).
 - **OpenStreetMap:** `ODbL` (`© OpenStreetMap contributors`).
 - **Boundaries:** `geoBoundaries gbOpen / DataMeet India` (`CC BY 2.5 India`, 2011 snapshot).
+
+
+## Delivery hardening
+
+PostGIS measurement and storage are implemented behind DATABASE_URL, with a rule-config snapshot per run. District filters retain unknown labels without supplied boundaries. GeoTIFF input now requires scale/band/QA provenance, skips cloud/nodata windows and records coverage. Cached scene candidates remain exploratory because their old radiometric stretch, cloud QA and receptor coverage are unverified. See delivery-status.md and rule-sources.md for remaining acceptance blockers.

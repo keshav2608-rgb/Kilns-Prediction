@@ -1,5 +1,5 @@
 {
-  "status": "prepared for Phase 4; GPU run not executed yet",
+  "status": "training completed; aggregate rounded log recovered; evaluation and checkpoint preservation incomplete",
   "experiment": "augmentation_v1",
   "baseline_reference": "baseline_256_seed42",
   "archive_sha256": "e178abd10180a95b47dfaa87a4034ab6f78bf5deb61de74812d6a29018bcd37f",
@@ -43,7 +43,7 @@
     "negative-tile false positives at a declared fixed confidence",
     "training and inference time"
   ],
-  "test_policy": "Bihar test remains unopened; no final-test based selection",
+  "test_policy": "Bihar was subsequently evaluated for the frozen baseline; no test-based model selection or fresh final-test claims for follow-up experiments",
   "interpretation": "This tests one augmentation recipe, not the causal contribution of each transform.",
   "pretrained_weight_sha256": "b62898ebf38940ca4df323863e45ee9d84a1a46d5d11ebdde529fb33aa9f3a32"
 }

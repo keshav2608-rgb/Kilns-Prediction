@@ -47,6 +47,12 @@ def evaluate_bihar_test(
 ):
     from ultralytics import YOLO
 
+    if Path(output_path).exists():
+        raise RuntimeError('Final-test report already exists. Preserve it; do not rerun for model selection.')
+    checkpoint_digest = hashlib.sha256(Path(weights_path).read_bytes()).hexdigest()
+    if checkpoint_digest != EXPECTED_BASELINE_SHA256:
+        raise ValueError('Final evaluation checkpoint differs from the frozen baseline')
+
     with Path(manifest_path).open(newline="", encoding="utf-8") as stream:
         test_names = {
             row["image_name"]
@@ -157,7 +163,7 @@ def evaluate_bihar_test(
         report = {
             "scope": "FINAL SEALED TEST EVALUATION — Bihar (IN-BR), fitted rectangles",
             "model_id": "baseline_256_seed42",
-            "checkpoint_sha256": EXPECTED_BASELINE_SHA256,
+            "checkpoint_sha256": checkpoint_digest,
             "tiles": exported,
             "raw_metrics": {k: float(v) for k, v in measured.results_dict.items()},
             "per_class": per_class,

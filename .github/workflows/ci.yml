@@ -17,16 +17,31 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Install core dependencies
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: "frontend/package-lock.json"
+
+      - name: Install core and app dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-laptop.in PyYAML requests fastapi==0.115.6 httpx==0.28.1 numpy==2.2.6
+          pip install -r requirements-laptop.lock.txt -r requirements-app.in
+          npm ci --no-audit --no-fund --prefix frontend
+
+      - name: Build and test React/TypeScript frontend
+        run: |
+          npm run build --prefix frontend
+          npm test --prefix frontend
 
       - name: Syntax check source and scripts
         run: |
           python -m compileall -q src scripts tests
 
       - name: Run unit and integration test suite
+        env:
+          YOLO_CONFIG_DIR: /tmp/ultralytics
         run: |
           python -m unittest discover -s tests -v
 

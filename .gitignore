@@ -5,7 +5,9 @@ __pycache__/
 .env
 .cache/
 .github/modernize/
+frontend/node_modules/
 runs/
+Ultralytics/
 data/*
 !data/README.md
 *.pt
@@ -26,6 +28,13 @@ artifacts/phase4_review/*
 !artifacts/phase5/
 artifacts/phase5/*
 !artifacts/phase5/geo_eval_report.json
+!artifacts/phase5/threshold_sweep_dev.json
+!artifacts/experiments/
+artifacts/experiments/*
+!artifacts/experiments/experiment_a_uncertainty.json
 !artifacts/final_test/
 artifacts/final_test/*
 !artifacts/final_test/bihar_test_metrics.json
+!artifacts/delivery/
+artifacts/delivery/*
+!artifacts/delivery/verification.json

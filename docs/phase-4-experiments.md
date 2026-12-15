@@ -1,3 +1,7 @@
+# Current status
+
+The augmentation training completed; detailed evaluation/checkpoint preservation did not. Later sections document recovered logs. Remaining original comparisons are unrun. `scripts/run_experiment.py` provides development-only GPU runs for input 512, model size, capped imbalance sampling and YOLOv8n-OBB as an alternative YOLO architecture (not an independent framework). Because Bihar was already evaluated, new runs are exploratory.
+
 # Phase 4 — controlled comparisons
 
 The user has confirmed saving the Phase 3 archives. Their external/local storage

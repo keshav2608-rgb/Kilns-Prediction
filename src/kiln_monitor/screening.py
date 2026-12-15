@@ -102,11 +102,32 @@ def _make_metric_distance_fn(metric_crs):
         def metric_distance(geom_a, geom_b):
             sa = transform(transformer.transform, shape(geom_a))
             sb = transform(transformer.transform, shape(geom_b))
-            return round(float(sa.distance(sb)), 2)
+            return float(sa.distance(sb))
 
         return metric_distance, f"metric_crs_{metric_crs.lower().replace(':', '_')}_shapely"
 
-    return _spherical_min_distance_m, "spherical_haversine_point_to_segment_fallback"
+    raise RuntimeError("Install Shapely and pyproj for metric screening; approximate fallback is disabled")
+
+
+def _find_nearest_receptor(geom, receptors, allowed_categories, distance_fn):
+    """Find the closest receptor feature matching allowed categories using exact polygon/line distance."""
+    allowed = set(allowed_categories)
+    nearest = None
+    for rec in receptors:
+        rec_props = rec.get("properties", {})
+        rec_cat = rec_props.get("category")
+        if rec_cat not in allowed:
+            continue
+        d_m = distance_fn(geom, rec["geometry"])
+        if nearest is None or d_m < nearest["distance_m"]:
+            nearest = {
+                "receptor_id": rec.get("id"),
+                "category": rec_cat,
+                "amenity": rec_props.get("amenity"),
+                "name": rec_props.get("name") or "",
+                "distance_m": d_m,
+            }
+    return nearest
 
 
 def screen_detections(
@@ -114,11 +135,12 @@ def screen_detections(
     receptors_geojson=None,
     rules_config=None,
     boundary_geojson=None,
+    distance_backend=None,
 ):
     """Evaluate candidate kiln detections against verified rules and available receptors."""
     rules = rules_config or load_rules()
     metric_crs = rules.get("metric_crs", "EPSG:32643")
-    distance_fn, method_label = _make_metric_distance_fn(metric_crs)
+    distance_fn, method_label = distance_backend or _make_metric_distance_fn(metric_crs)
 
     if boundary_geojson is None and DEFAULT_BOUNDARY_PATH.is_file():
         boundary_geojson = json.loads(DEFAULT_BOUNDARY_PATH.read_text(encoding="utf-8"))
@@ -134,6 +156,16 @@ def screen_detections(
     for idx, kiln in enumerate(kilns):
         props = dict(kiln.get("properties", {}))
         geom = kiln["geometry"]
+        from shapely.geometry import shape
+        parsed = shape(geom)
+        if parsed.is_empty or not parsed.is_valid or parsed.geom_type != "Polygon":
+            raise ValueError("Kiln geometry must be a valid nonempty Polygon")
+        from shapely import get_coordinates
+        if not all(math.isfinite(x) and math.isfinite(y) and -180 <= x <= 180 and -90 <= y <= 90
+                   for x, y in get_coordinates(parsed)):
+            raise ValueError("GeoJSON coordinates must be longitude/latitude in EPSG:4326")
+        if not isinstance(props.get('confidence', 0), (int, float)) or not 0 <= float(props.get('confidence', 0)) <= 1:
+            raise ValueError("Confidence must lie in [0, 1]")
         lon, lat = _geometry_centroid_lonlat(geom)
 
         inside_state_iso = None
@@ -163,20 +195,10 @@ def screen_detections(
         hab_rule = rule_map.get("MOEFCC_GSR_143E_HABITATION_ORCHARD")
         nearest_receptor = None
         if hab_rule and receptors:
-            allowed_cats = set(hab_rule["receptor_categories"])
             threshold_m = float(hab_rule["threshold_m"])
-            for rec in receptors:
-                rec_cat = rec.get("properties", {}).get("category")
-                if rec_cat not in allowed_cats:
-                    continue
-                d_m = distance_fn(geom, rec["geometry"])
-                if nearest_receptor is None or d_m < nearest_receptor["distance_m"]:
-                    nearest_receptor = {
-                        "receptor_id": rec.get("id"),
-                        "category": rec_cat,
-                        "name": rec.get("properties", {}).get("name") or "",
-                        "distance_m": d_m,
-                    }
+            nearest_receptor = _find_nearest_receptor(
+                geom, receptors, hab_rule["receptor_categories"], distance_fn
+            )
             if nearest_receptor is not None and nearest_receptor["distance_m"] < threshold_m:
                 triggers.append(
                     {
@@ -192,6 +214,11 @@ def screen_detections(
                         "caveat": hab_rule["caveat"],
                     }
                 )
+
+        # Contextual sensitive receptors (schools/hospitals), residential buildings & roads
+        nearest_sensitive = _find_nearest_receptor(geom, receptors, ("sensitive_receptor",), distance_fn) if receptors else None
+        nearest_building = _find_nearest_receptor(geom, receptors, ("residential_building",), distance_fn) if receptors else None
+        nearest_road = _find_nearest_receptor(geom, receptors, ("road_network",), distance_fn) if receptors else None
 
         # 3. Inter-kiln distance
         inter_rule = rule_map.get("MOEFCC_GSR_143E_INTER_KILN")
@@ -245,35 +272,57 @@ def screen_detections(
         else:
             overall_status = "no rule trigger in available OSM/boundary data (not proof of compliance)"
 
+        human_review = props.get("human_review")
+        if human_review in ("Human verified", "Human rejected"):
+            assessment_state = human_review
+        elif triggers:
+            assessment_state = "Potential proximity concern"
+        elif not receptors:
+            assessment_state = "Data insufficient for assessment"
+        else:
+            assessment_state = "No proximity concern identified"
+
         props.update(
             {
                 "jurisdiction_match": boundary_note or "outside IN-DL research boundary",
                 "inside_delhi_nct_research_boundary": inside_state_iso == "IN-DL",
                 "nearest_habitation_or_orchard": nearest_receptor,
+                "nearest_sensitive_location": nearest_sensitive,
+                "nearest_residential_building": nearest_building,
+                "nearest_road": nearest_road,
                 "nearest_detected_kiln": nearest_kiln,
                 "receptor_data_present": bool(receptors),
                 "measurement_method": method_label,
                 "triggered_rules": triggers,
                 "compliance_status": overall_status,
+                "assessment_state": assessment_state,
+                "human_review": human_review or "Pending review",
                 "disclaimer": (
                     "Automated spatial screening only. Missing OSM receptors or satellite "
                     "appearance never establish compliance, fuel, permits, or legal violation."
                 ),
+                "district": props.get("district") or "Unknown — district boundaries not supplied",
+                "legal_applicability": "unverified; screening only",
+                "jurisdiction_coverage": "Delhi research screening" if inside_state_iso == "IN-DL" else "Outside Delhi: national proximity indicators only; state rules not assessed",
             }
         )
-        screened_features.append(
-            {
-                "type": "Feature",
-                "id": kiln.get("id", f"kiln-{idx+1:04d}"),
-                "geometry": geom,
-                "properties": props,
-            }
-        )
+        from .uncertainty import assess_kiln_reliability
+
+        feature_obj = {
+            "type": "Feature",
+            "id": kiln.get("id", f"kiln-{idx+1:04d}"),
+            "geometry": geom,
+            "properties": props,
+        }
+        feature_obj["properties"]["uncertainty_breakdown"] = assess_kiln_reliability(feature_obj)
+        screened_features.append(feature_obj)
 
     return {
         "type": "FeatureCollection",
         "name": "screened_kiln_detections",
         "metadata": {
+            **{k: v for k, v in detections_geojson.get('metadata', {}).items()
+               if k in ('scene_id', 'scene_datetime', 'is_synthetic_fixture', 'validation_notice', 'fixture_notice')},
             "crs": "EPSG:4326",
             "measurement_method": method_label,
             "metric_crs": metric_crs,
@@ -282,6 +331,10 @@ def screen_detections(
             "receptor_count": len(receptors),
             "rules_jurisdiction": rules["jurisdiction"],
             "disclaimers": rules["mandatory_disclaimers"],
+            "rules_sha256": __import__('hashlib').sha256(json.dumps(rules, sort_keys=True).encode()).hexdigest(),
+            "receptor_coverage": "unverified" if receptors else "missing; habitation/orchard screening unavailable",
+            "positional_uncertainty_m": None,
+            "uncertainty_note": "No measured geolocation-error budget is available; distances are screening estimates, including near thresholds.",
         },
         "features": screened_features,
     }

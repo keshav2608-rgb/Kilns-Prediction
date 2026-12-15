@@ -1,160 +1,22 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KilnWatch Delhi — GeoAI Siting Screener</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="/static/styles.css" />
-</head>
-<body>
-  <div class="app-shell">
-    <aside class="sidebar" aria-label="Screening controls and model telemetry">
-      <header class="brand-header">
-        <div class="brand-title-row">
-          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
-          <div>
-            <h1>KilnWatch Delhi</h1>
-            <p class="subtitle">GeoAI screening console · Delhi NCT scope</p>
-          </div>
-        </div>
-        <span class="badge badge-warn" id="dataModeBadge">Synthetic fixture</span>
-      </header>
-
-      <div class="view-tabs" role="tablist" aria-label="Workspace views">
-        <button type="button" class="tab-btn tab-active" id="tabMapBtn" role="tab" aria-selected="true">Siting Map</button>
-        <button type="button" class="tab-btn" id="tabValBtn" role="tab" aria-selected="false">Real Model Detections</button>
-      </div>
-
-      <section class="panel notice-panel" aria-label="Legal and data scope notice">
-        <p class="notice-title">Screening notice</p>
-        <p class="notice-body">
-          Every flag indicates <strong>potential violation, needs field verification</strong>.
-          Satellite imagery does not establish fuel, permits, operating status, or legal habitation;
-          missing OSM receptors never establish compliance.
-        </p>
-      </section>
-
-      <section class="panel" aria-label="Summary metrics">
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <span class="kpi-label">Detections</span>
-            <strong class="kpi-value mono" id="kpiTotal">0</strong>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Potential violations</span>
-            <strong class="kpi-value mono text-danger" id="kpiFlagged">0</strong>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Baseline mAP50–95</span>
-            <strong class="kpi-value mono" id="kpiMap">0.359</strong>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Measurement CRS</span>
-            <strong class="kpi-value mono" id="kpiCrs">EPSG:32643</strong>
-          </div>
-        </div>
-      </section>
-
-      <section class="panel" aria-label="Detection filters and real inference upload">
-        <h2 class="panel-heading">Run real model &amp; filter</h2>
-        <div class="filter-row">
-          <label class="field">
-            <span>Kiln class</span>
-            <select id="classFilter">
-              <option value="ALL">All classes</option>
-              <option value="Zigzag">Zigzag</option>
-              <option value="FCBK">FCBK</option>
-              <option value="CFCBK">CFCBK</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Status</span>
-            <select id="statusFilter">
-              <option value="ALL">All statuses</option>
-              <option value="FLAGGED">Potential violations only</option>
-            </select>
-          </label>
-        </div>
-        <div class="filter-row">
-          <label class="field">
-            <span>Min confidence: <strong class="mono" id="confValue">0.25</strong></span>
-            <input type="range" id="confSlider" min="0" max="0.95" step="0.05" value="0.25" />
-          </label>
-          <label class="checkbox-field">
-            <input type="checkbox" id="toggleBuffers" checked />
-            <span>Show 800 m / 1,000 m buffers</span>
-          </label>
-        </div>
-
-        <div class="upload-row">
-          <label class="btn btn-primary" for="geotiffUpload">
-            Infer GeoTIFF (.tif)
-          </label>
-          <input type="file" id="geotiffUpload" accept=".tif,.tiff" hidden />
-          <label class="btn btn-secondary" for="geojsonUpload">
-            Screen GeoJSON
-          </label>
-          <input type="file" id="geojsonUpload" accept=".json,.geojson" hidden />
-        </div>
-        <div class="upload-row">
-          <button type="button" class="btn btn-ghost" id="resetFixtureBtn" style="width:100%">Reload default layer</button>
-        </div>
-        <p class="upload-feedback" id="uploadFeedback" role="status"></p>
-      </section>
-
-      <section class="panel list-panel" aria-label="Screened candidate list">
-        <div class="panel-header-inline">
-          <h2 class="panel-heading">Candidate detections</h2>
-          <span class="mono muted" id="filteredCount">0 shown</span>
-        </div>
-        <ul class="detection-list" id="detectionList"></ul>
-      </section>
-
-      <section class="panel" aria-label="Model generalisation metrics">
-        <h2 class="panel-heading">Validated model telemetry</h2>
-        <div class="telemetry-table" id="modelTelemetry">
-          Loading measured regional generalisation...
-        </div>
-      </section>
-    </aside>
-
-    <main class="map-workspace">
-      <div id="mapView" class="workspace-view">
-        <div id="map" role="application" aria-label="Interactive Delhi NCT brick kiln screening map"></div>
-        <div class="map-legend" aria-label="Map legend">
-          <span><i class="dot dot-danger"></i> Potential violation</span>
-          <span><i class="dot dot-ok"></i> No rule trigger</span>
-          <span><i class="dot dot-rec"></i> OSM receptor proxy</span>
-          <span><i class="dot dot-boundary"></i> IN-DL research boundary</span>
-        </div>
-      </div>
-
-      <div id="valPreviewView" class="workspace-view hidden-view" aria-label="Real model detections on held-out validation tiles">
-        <div class="val-header">
-          <div>
-            <h2>Real CPU detections from baseline_256_seed42</h2>
-            <p class="muted" id="valPreviewNote">
-              Green polygons: SentinelKilnDB ground truth. Red polygons: live CPU predictions from YOLO11n-OBB (conf ≥ 0.25).
-            </p>
-          </div>
-        </div>
-        <div class="val-grid" id="valPreviewGrid"></div>
-      </div>
-
-      <footer class="attribution-bar">
-        <span>Boundary: geoBoundaries / DataMeet India (2011, CC BY 2.5 India) · Receptors: © OpenStreetMap contributors (ODbL) · Model: YOLO11n-OBB baseline_256_seed42 (SentinelKilnDB CC BY-NC / BY-NC-SA)</span>
-      </footer>
-    </main>
-  </div>
-
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="/static/app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KilnWatch Delhi — GeoAI Compliance Monitor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="/static/app.js"></script>
+    <link rel="stylesheet" crossorigin href="/static/styles.css">
+  </head>
+  <body class="bg-canvas text-slate-100 antialiased selection:bg-amber-500/30">
+    <div id="root"></div>
+    <noscript>
+      Every flagged kiln reports potential violation, needs field verification. Reference overlays derive from © OpenStreetMap contributors (ODbL).
+    </noscript>
+  </body>
 </html>
